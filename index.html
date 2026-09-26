@@ -429,18 +429,23 @@
       position: relative;
     }
 
-    /* ちずをうえにひろげる */
+    /* ちずをうえにひろげる（orderで地図を上・リストを下に固定） */
     #map {
       flex: 1;
       width: 100%;
       min-height: 0;
+      order: 1;
     }
 
-    /* ⚙️ボタン */
+    /* Leafletのズーム/レイヤー切替を時計や⚙️とかぶらないように下げる */
+    .leaflet-top.leaflet-left { margin-top: env(safe-area-inset-top, 0px); }
+    .leaflet-top.leaflet-right { margin-top: calc(env(safe-area-inset-top, 0px) + 58px); }
+
+    /* ⚙️ボタン（iPhoneの時計の下に来るようセーフエリアぶん下げる） */
     #mobile-settings-btn {
       position: fixed;
-      top: 12px;
-      right: 12px;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      right: 10px;
       z-index: 2000;
       background: #22242e;
       border: 1px solid #4a7ebb;
@@ -468,7 +473,7 @@
       z-index: 3000;
       overflow-y: auto;
       transition: left 0.3s ease;
-      padding: 16px 14px;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 14px calc(env(safe-area-inset-bottom, 0px) + 16px);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -541,6 +546,8 @@
       overflow: hidden;
       transition: height 0.2s;
       position: relative;
+      order: 2;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     /* ひきだしハンドル */
@@ -650,7 +657,7 @@
 
 
 <div id="header">
-  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.0</span></h1>
+  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.1</span></h1>
   <span class="sep">|</span>
   <div class="slider-wrap">
     地図の濃さ
