@@ -657,7 +657,7 @@
 
 
 <div id="header">
-  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.1</span></h1>
+  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.2</span></h1>
   <span class="sep">|</span>
   <div class="slider-wrap">
     地図の濃さ
@@ -1047,7 +1047,7 @@ function getMuniColor(side, i) {
 // ========================================
 // データ
 // ========================================
-let allFeatures = [], geojsonLayer = null;
+let allFeatures = [], geojsonLayer = null, hitLayer = null;
 let muniLayer = null, muniLabelLayer = null, markerLayer = null, peaksLayer = null, railLayer = null, roadLayer = null;
 let railData = {}, railVisible = false;
 let roadData = {}, roadVisible = false;
@@ -3188,6 +3188,7 @@ let baseLayer = null;
 
 function renderMap(features) {
   if (geojsonLayer) map.removeLayer(geojsonLayer);
+  if (hitLayer) { map.removeLayer(hitLayer); hitLayer = null; }
   if (baseLayer) { map.removeLayer(baseLayer); baseLayer = null; }
 
   const dashArray = LINE_STYLES[currentLineStyle].dashArray;
@@ -3213,6 +3214,7 @@ function renderMap(features) {
 
   // うえにてんせん・はせん・くさりせんをかさねる
   geojsonLayer = L.geoJSON(filteredFeatures, {
+    interactive: false,
     style: f => ({
       color: getBorderColor(f.properties.id, f.properties.type),
       weight: 2.5,
@@ -3221,25 +3223,44 @@ function renderMap(features) {
     }),
     onEachFeature: (f, layer) => {
       layerMap[f.properties.id] = layer;
+    }
+  }).addTo(map);
+
+  // スマホでもタップしやすいよう、とうめいの ふとい あたりはんてい線 を かさねる
+  // （見た目線は interactive:false、イベントは この hitLayer が ぜんぶ 受ける）
+  hitLayer = L.geoJSON(filteredFeatures, {
+    style: f => ({
+      color: '#000000',
+      weight: isMobile() ? 28 : 14,
+      opacity: 0,
+      lineCap: 'round',
+      dashArray: null
+    }),
+    onEachFeature: (f, layer) => {
+      const id = f.properties.id;
       let clickTimer = null;
       layer.on('click', (e) => {
-        clickTimer = setTimeout(() => selectBorder(f.properties.id), 250);
+        clickTimer = setTimeout(() => selectBorder(id), 250);
       });
       layer.on('dblclick', (e) => {
         clearTimeout(clickTimer);
         L.DomEvent.stopPropagation(e);
         L.DomEvent.preventDefault(e);
         if (!editMode) return;
-        if (selectedId !== f.properties.id) {
-          selectBorder(f.properties.id, true);
+        if (selectedId !== id) {
+          selectBorder(id, true);
           return;
         }
-        const posM = calcPosMFromLatLng(f.properties.id, e.latlng.lat, e.latlng.lng);
+        const posM = calcPosMFromLatLng(id, e.latlng.lat, e.latlng.lng);
         openAddModal(posM, e.latlng.lat, e.latlng.lng);
       });
-      layer.on('mouseover', () => layer.setStyle({ weight: 5, opacity: 1 }));
+      layer.on('mouseover', () => {
+        const vl = layerMap[id];
+        if (vl) vl.setStyle({ weight: 5, opacity: 1 });
+      });
       layer.on('mouseout', () => {
-        if (selectedId !== f.properties.id) layer.setStyle({ weight: 2.5, opacity: 0.85, dashArray });
+        const vl = layerMap[id];
+        if (vl && selectedId !== id) vl.setStyle({ weight: 2.5, opacity: 0.85, dashArray });
       });
     }
   }).addTo(map);
