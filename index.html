@@ -657,7 +657,7 @@
 
 
 <div id="header">
-  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.2</span></h1>
+  <h1>🗾 県境ビューワー <span style="font-size:10px;color:#555;font-weight:normal;">v1.4.3</span></h1>
   <span class="sep">|</span>
   <div class="slider-wrap">
     地図の濃さ
@@ -3231,7 +3231,7 @@ function renderMap(features) {
   hitLayer = L.geoJSON(filteredFeatures, {
     style: f => ({
       color: '#000000',
-      weight: isMobile() ? 28 : 14,
+      weight: (window.innerWidth <= 768) ? 28 : 14,
       opacity: 0,
       lineCap: 'round',
       dashArray: null
